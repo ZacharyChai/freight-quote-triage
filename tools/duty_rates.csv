@@ -1,0 +1,76 @@
+hs4,commodity,destination,duty_rate_pct,basis
+8471,Automatic data processing machines (laptops/servers),US,0.0,HTSUS MFN general
+8471,Automatic data processing machines (laptops/servers),EU,0.0,TARIC erga omnes
+8471,Automatic data processing machines (laptops/servers),GB,0.0,UK Global Tariff
+8471,Automatic data processing machines (laptops/servers),CA,0.0,Canada Customs Tariff MFN
+8471,Automatic data processing machines (laptops/servers),MX,0.0,Mexico TIGIE general
+8542,Electronic integrated circuits,US,0.0,HTSUS MFN general
+8542,Electronic integrated circuits,EU,0.0,TARIC erga omnes
+8542,Electronic integrated circuits,GB,0.0,UK Global Tariff
+8542,Electronic integrated circuits,CA,0.0,Canada Customs Tariff MFN
+8542,Electronic integrated circuits,MX,0.0,Mexico TIGIE general
+8517,Telephone sets incl. smartphones,US,0.0,HTSUS MFN general
+8517,Telephone sets incl. smartphones,EU,0.0,TARIC erga omnes
+8517,Telephone sets incl. smartphones,GB,0.0,UK Global Tariff
+8517,Telephone sets incl. smartphones,CA,0.0,Canada Customs Tariff MFN
+8517,Telephone sets incl. smartphones,MX,0.0,Mexico TIGIE general
+6109,"T-shirts, singlets, knitted, cotton",US,16.5,HTSUS MFN general
+6109,"T-shirts, singlets, knitted, cotton",EU,12.0,TARIC erga omnes
+6109,"T-shirts, singlets, knitted, cotton",GB,12.0,UK Global Tariff
+6109,"T-shirts, singlets, knitted, cotton",CA,18.0,Canada Customs Tariff MFN
+6109,"T-shirts, singlets, knitted, cotton",MX,25.0,Mexico TIGIE general
+9403,Other furniture and parts thereof,US,0.0,HTSUS MFN general
+9403,Other furniture and parts thereof,EU,2.7,TARIC erga omnes
+9403,Other furniture and parts thereof,GB,0.0,UK Global Tariff
+9403,Other furniture and parts thereof,CA,9.5,Canada Customs Tariff MFN
+9403,Other furniture and parts thereof,MX,10.0,Mexico TIGIE general
+0901,"Coffee, roasted or not",US,0.0,HTSUS MFN general
+0901,"Coffee, roasted or not",EU,7.5,TARIC erga omnes (roasted)
+0901,"Coffee, roasted or not",GB,0.0,UK Global Tariff
+0901,"Coffee, roasted or not",CA,0.0,Canada Customs Tariff MFN
+0901,"Coffee, roasted or not",MX,20.0,Mexico TIGIE general
+7326,Other articles of iron or steel,US,2.9,HTSUS MFN general
+7326,Other articles of iron or steel,EU,2.7,TARIC erga omnes
+7326,Other articles of iron or steel,GB,2.0,UK Global Tariff
+7326,Other articles of iron or steel,CA,6.5,Canada Customs Tariff MFN
+7326,Other articles of iron or steel,MX,10.0,Mexico TIGIE general
+3926,Other articles of plastics,US,5.3,HTSUS MFN general
+3926,Other articles of plastics,EU,6.5,TARIC erga omnes
+3926,Other articles of plastics,GB,6.5,UK Global Tariff
+3926,Other articles of plastics,CA,6.5,Canada Customs Tariff MFN
+3926,Other articles of plastics,MX,10.0,Mexico TIGIE general
+8708,Parts and accessories of motor vehicles,US,2.5,HTSUS MFN general
+8708,Parts and accessories of motor vehicles,EU,4.5,TARIC erga omnes
+8708,Parts and accessories of motor vehicles,GB,4.0,UK Global Tariff
+8708,Parts and accessories of motor vehicles,CA,6.0,Canada Customs Tariff MFN
+8708,Parts and accessories of motor vehicles,MX,10.0,Mexico TIGIE general
+4202,"Trunks, suitcases, bags",US,20.0,HTSUS MFN general
+4202,"Trunks, suitcases, bags",EU,9.7,TARIC erga omnes
+4202,"Trunks, suitcases, bags",GB,9.7,UK Global Tariff
+4202,"Trunks, suitcases, bags",CA,11.0,Canada Customs Tariff MFN
+4202,"Trunks, suitcases, bags",MX,15.0,Mexico TIGIE general
+6403,Footwear with leather uppers,US,8.5,HTSUS MFN general
+6403,Footwear with leather uppers,EU,8.0,TARIC erga omnes
+6403,Footwear with leather uppers,GB,8.0,UK Global Tariff
+6403,Footwear with leather uppers,CA,18.0,Canada Customs Tariff MFN
+6403,Footwear with leather uppers,MX,25.0,Mexico TIGIE general
+9503,"Tricycles, scooters, toys",US,0.0,HTSUS MFN general
+9503,"Tricycles, scooters, toys",EU,4.7,TARIC erga omnes
+9503,"Tricycles, scooters, toys",GB,4.7,UK Global Tariff
+9503,"Tricycles, scooters, toys",CA,0.0,Canada Customs Tariff MFN
+9503,"Tricycles, scooters, toys",MX,15.0,Mexico TIGIE general
+8536,Electrical apparatus for switching (<=1000V),US,2.7,HTSUS MFN general
+8536,Electrical apparatus for switching (<=1000V),EU,2.3,TARIC erga omnes
+8536,Electrical apparatus for switching (<=1000V),GB,0.0,UK Global Tariff
+8536,Electrical apparatus for switching (<=1000V),CA,0.0,Canada Customs Tariff MFN
+8536,Electrical apparatus for switching (<=1000V),MX,5.0,Mexico TIGIE general
+3004,"Medicaments, packaged for retail",US,0.0,HTSUS MFN general
+3004,"Medicaments, packaged for retail",EU,0.0,TARIC erga omnes
+3004,"Medicaments, packaged for retail",GB,0.0,UK Global Tariff
+3004,"Medicaments, packaged for retail",CA,0.0,Canada Customs Tariff MFN
+3004,"Medicaments, packaged for retail",MX,0.0,Mexico TIGIE general
+2204,Wine of fresh grapes,US,1.3,HTSUS MFN (ad valorem equivalent of specific duty)
+2204,Wine of fresh grapes,EU,3.5,TARIC (ad valorem equivalent of specific duty)
+2204,Wine of fresh grapes,GB,2.0,UK Global Tariff (ad valorem equivalent)
+2204,Wine of fresh grapes,CA,1.9,Canada Customs Tariff (ad valorem equivalent)
+2204,Wine of fresh grapes,MX,20.0,Mexico TIGIE general

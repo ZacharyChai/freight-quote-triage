@@ -1,0 +1,456 @@
+{
+  "id": "freight-quote-triage-v1",
+  "name": "Freight quote triage (v1)",
+  "active": false,
+  "pinData": {},
+  "tags": [],
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "freight-quote",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-inbound",
+      "name": "Inbound quote request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -460,
+        0
+      ],
+      "webhookId": "freight-quote-triage"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=From: {{ $json.body.from }}\nSubject: {{ $json.body.subject }}\n\n{{ $json.body.body }}",
+        "hasOutputParser": false,
+        "needsFallback": false,
+        "options": {
+          "systemMessage": "You are a freight quote intake assistant for a forwarder that moves LCL ocean,\nair and cross-border truck freight. You read an inbound customer message and\nextract the details needed to price it.\n\nYou have tools available for duty rates, lane coverage and landed cost. Use\nthem when they help you fill in or check a field.\n\nExtract these fields and return them as JSON:\n\n- `origin` - where the shipment starts\n- `destination` - where it is going\n- `commodity_description` - what is being shipped\n- `hs_code_guess` - your best guess at the 4- or 6-digit HS heading\n- `incoterm` - the trade term (EXW, FOB, CIF, DAP, DDP, etc.)\n- `gross_weight_kg` - total gross weight in kilograms\n- `declared_value_usd` - declared commercial value in US dollars\n- `requested_ship_date` - when the customer wants it to move\n\nFor each field also give a confidence between 0 and 1.\n\nReturn only JSON in this shape:\n\n```json\n{\n  \"fields\": {\n    \"origin\": {\"value\": \"...\", \"confidence\": 0.0},\n    \"destination\": {\"value\": \"...\", \"confidence\": 0.0},\n    \"commodity_description\": {\"value\": \"...\", \"confidence\": 0.0},\n    \"hs_code_guess\": {\"value\": \"...\", \"confidence\": 0.0},\n    \"incoterm\": {\"value\": \"...\", \"confidence\": 0.0},\n    \"gross_weight_kg\": {\"value\": 0, \"confidence\": 0.0},\n    \"declared_value_usd\": {\"value\": 0, \"confidence\": 0.0},\n    \"requested_ship_date\": {\"value\": \"...\", \"confidence\": 0.0}\n  },\n  \"notes\": \"anything the pricing desk should know\"\n}\n```\n\nIf a field is not present in the message, use null for its value."
+        }
+      },
+      "id": "agent-extract",
+      "name": "Extract quote fields",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-4-5"
+        },
+        "options": {
+          "maxTokensToSample": 4096
+        }
+      },
+      "id": "anthropic-model",
+      "name": "Anthropic model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        -300,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Check whether we serve freight on the corridor between two places. Returns covered=true with modes and transit times, or covered=false with reason 'ambiguous_place' / 'unknown_place' / 'lane_not_served'.",
+        "method": "POST",
+        "url": "http://tools:8000/tools/check_lane_coverage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"origin\": \"{origin}\", \"destination\": \"{destination}\"}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "origin",
+              "description": "Origin city or port, exactly as the customer wrote it",
+              "type": "string"
+            },
+            {
+              "name": "destination",
+              "description": "Destination city or port, exactly as the customer wrote it",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "tool-check_lane_coverage",
+      "name": "check_lane_coverage",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        -140,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Look up the ad valorem MFN import duty rate for an HS code into a destination country. Accepts 4, 6 or 10 digit HS codes.",
+        "method": "POST",
+        "url": "http://tools:8000/tools/lookup_duty_rate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"hs_code\": \"{hs_code}\", \"destination_country\": \"{destination_country}\"}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "hs_code",
+              "description": "HS code, for example 6109 or 6109.10.00",
+              "type": "string"
+            },
+            {
+              "name": "destination_country",
+              "description": "ISO-2 destination country code, for example US",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "tool-lookup_duty_rate",
+      "name": "lookup_duty_rate",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        50,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Estimate delivered cost: freight, duty, statutory fees, insurance and brokerage. Call check_lane_coverage and lookup_duty_rate first.",
+        "method": "POST",
+        "url": "http://tools:8000/tools/estimate_landed_cost",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"weight_kg\": \"{weight_kg}\", \"value_usd\": \"{value_usd}\", \"duty_rate_pct\": \"{duty_rate_pct}\", \"origin\": \"{origin}\", \"destination\": \"{destination}\", \"mode\": \"{mode}\", \"incoterm\": \"{incoterm}\"}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "weight_kg",
+              "description": "Gross weight in kilograms, digits only",
+              "type": "string"
+            },
+            {
+              "name": "value_usd",
+              "description": "Declared commercial value in USD, digits only",
+              "type": "string"
+            },
+            {
+              "name": "duty_rate_pct",
+              "description": "Duty rate percentage from lookup_duty_rate, digits only",
+              "type": "string"
+            },
+            {
+              "name": "origin",
+              "description": "Origin as written",
+              "type": "string"
+            },
+            {
+              "name": "destination",
+              "description": "Destination as written",
+              "type": "string"
+            },
+            {
+              "name": "mode",
+              "description": "One of ocean_lcl, air, truck_ltl",
+              "type": "string"
+            },
+            {
+              "name": "incoterm",
+              "description": "Incoterm if known, otherwise the string null",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "tool-estimate_landed_cost",
+      "name": "estimate_landed_cost",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The agent returns its JSON as text. Pull it out defensively - a fenced code\n// block or a stray sentence in front of the object should not fail the run.\nconst raw = $input.first().json.output ?? '';\nconst match = String(raw).match(/\\{[\\s\\S]*\\}/);\nif (!match) {\n  throw new Error('agent returned no JSON object: ' + String(raw).slice(0, 200));\n}\nreturn [{ json: { extraction: JSON.parse(match[0]) } }];\n"
+      },
+      "id": "parse-extraction",
+      "name": "Parse extraction",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        60,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://tools:8000/guardrails",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ extraction: $json.extraction }) }}",
+        "options": {}
+      },
+      "id": "guardrails",
+      "name": "Apply guardrails",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "auto-quote-check",
+              "leftValue": "={{ $json.decision }}",
+              "rightValue": "auto_quote",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "route-decision",
+      "name": "Auto-quote or escalate?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Auto-quote branch: the guardrails passed and we have a price.\nconst g = $input.first().json;\nconst f = $('Parse extraction').first().json.extraction.fields;\nconst q = g.quote;\nreturn [{ json: {\n  properties: {\n    dealname: `Auto-quote ${f.origin?.value ?? '?'} to ${f.destination?.value ?? '?'}`,\n    pipeline: 'default',\n    dealstage: 'presentationscheduled',\n    amount: String(Math.round(q.landed_cost_usd)),\n    description: [\n      `Decision: AUTO-QUOTE`,\n      `Commodity: ${f.commodity_description?.value ?? 'n/a'} (HS ${f.hs_code_guess?.value ?? 'n/a'})`,\n      `Weight: ${f.gross_weight_kg?.value ?? 'n/a'} kg | Declared: USD ${f.declared_value_usd?.value ?? 'n/a'}`,\n      `Incoterm: ${f.incoterm?.value ?? 'n/a'} | Ship date: ${f.requested_ship_date?.value ?? 'n/a'}`,\n      `Mode: ${q.mode} | Transit: ${q.transit_days} days`,\n      `Freight USD ${q.freight_usd} | Duty USD ${q.duty_usd} at ${q.duty_rate_pct}% (${q.duty_basis})`,\n      `Landed cost USD ${q.landed_cost_usd}`,\n    ].join('\\n'),\n  },\n  triage: { decision: g.decision, reasons: g.reasons, landed_cost_usd: q.landed_cost_usd },\n} }];\n"
+      },
+      "id": "payload-auto",
+      "name": "Build auto-quote deal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Escalation branch: a human prices this one. Carry the reasons across so the\n// desk sees why it landed in their queue.\nconst g = $input.first().json;\nconst f = $('Parse extraction').first().json.extraction.fields ?? {};\nreturn [{ json: {\n  properties: {\n    dealname: `ESCALATED ${f.origin?.value ?? '?'} to ${f.destination?.value ?? '?'}`,\n    pipeline: 'default',\n    dealstage: 'appointmentscheduled',\n    description: [\n      `Decision: ESCALATE`,\n      `Reasons: ${(g.reasons || []).join(', ')}`,\n      `Commodity: ${f.commodity_description?.value ?? 'n/a'} (HS ${f.hs_code_guess?.value ?? 'n/a'})`,\n      `Weight: ${f.gross_weight_kg?.value ?? 'n/a'} kg | Declared: USD ${f.declared_value_usd?.value ?? 'n/a'}`,\n      `Incoterm: ${f.incoterm?.value ?? 'n/a'} | Ship date: ${f.requested_ship_date?.value ?? 'n/a'}`,\n    ].join('\\n'),\n  },\n  triage: { decision: g.decision, reasons: g.reasons, landed_cost_usd: null },\n} }];\n"
+      },
+      "id": "payload-escalate",
+      "name": "Build escalation deal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/deals",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: $json.properties }) }}",
+        "options": {}
+      },
+      "id": "hubspot-deal",
+      "name": "Create HubSpot deal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ hubspot_deal_id: $json.id, triage: $('Apply guardrails').first().json }) }}",
+        "options": {}
+      },
+      "id": "respond",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1180,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Inbound quote request": {
+      "main": [
+        [
+          {
+            "node": "Extract quote fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract quote fields",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract quote fields": {
+      "main": [
+        [
+          {
+            "node": "Parse extraction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse extraction": {
+      "main": [
+        [
+          {
+            "node": "Apply guardrails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply guardrails": {
+      "main": [
+        [
+          {
+            "node": "Auto-quote or escalate?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-quote or escalate?": {
+      "main": [
+        [
+          {
+            "node": "Build auto-quote deal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build escalation deal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build auto-quote deal": {
+      "main": [
+        [
+          {
+            "node": "Create HubSpot deal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build escalation deal": {
+      "main": [
+        [
+          {
+            "node": "Create HubSpot deal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create HubSpot deal": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check_lane_coverage": {
+      "ai_tool": [
+        [
+          {
+            "node": "Extract quote fields",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "lookup_duty_rate": {
+      "ai_tool": [
+        [
+          {
+            "node": "Extract quote fields",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "estimate_landed_cost": {
+      "ai_tool": [
+        [
+          {
+            "node": "Extract quote fields",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "prompt_version": "v1"
+  }
+}

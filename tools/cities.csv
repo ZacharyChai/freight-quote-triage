@@ -1,0 +1,34 @@
+alias,city,country,unlocode,ambiguous
+shenzhen,Shenzhen,CN,CNSZX,false
+shanghai,Shanghai,CN,CNSHA,false
+ningbo,Ningbo,CN,CNNGB,false
+ho chi minh city,Ho Chi Minh City,VN,VNSGN,false
+saigon,Ho Chi Minh City,VN,VNSGN,false
+penang,Penang,MY,MYPEN,false
+singapore,Singapore,SG,SGSIN,false
+busan,Busan,KR,KRPUS,false
+taipei,Taipei,TW,TWTPE,false
+kaohsiung,Kaohsiung,TW,TWKHH,false
+rotterdam,Rotterdam,NL,NLRTM,false
+hamburg,Hamburg,DE,DEHAM,false
+antwerp,Antwerp,BE,BEANR,false
+felixstowe,Felixstowe,GB,GBFXT,false
+los angeles,Los Angeles,US,USLAX,false
+long beach,Long Beach,US,USLGB,false
+chicago,Chicago,US,USCHI,false
+newark,Newark,US,USEWR,false
+savannah,Savannah,US,USSAV,false
+houston,Houston,US,USHOU,false
+laredo,Laredo,US,USLRD,false
+monterrey,Monterrey,MX,MXMTY,false
+guadalajara,Guadalajara,MX,MXGDL,false
+toronto,Toronto,CA,CATOR,false
+vancouver,Vancouver,CA,CAVAN,false
+montreal,Montreal,CA,CAMTR,false
+springfield,Springfield,US,,true
+santiago,Santiago,,,true
+portland,Portland,US,,true
+birmingham,Birmingham,,,true
+cambridge,Cambridge,,,true
+london,London,,,true
+valencia,Valencia,,,true
