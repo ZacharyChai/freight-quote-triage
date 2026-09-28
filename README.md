@@ -78,8 +78,8 @@ to ad valorem percentages.** Specific duties (wine) are entered as approximate
 ad valorem equivalents. It is good enough to make the agent's tool calls
 meaningful. It is not valid for actual customs entry.
 
-The city gazetteer deliberately contains ambiguous entries — Springfield,
-Santiago, Portland, Birmingham, Cambridge, London, Valencia — so that ambiguity
+The city gazetteer deliberately contains ambiguous entries (Springfield,
+Santiago, Portland, Birmingham, Cambridge, London, Valencia) so that ambiguity
 is a first-class outcome the agent can get wrong and the guardrail can catch.
 
 ---
@@ -198,7 +198,7 @@ awkward cases built in on purpose:
 | Lane not served | 5 | Corridors we do not run |
 | Unknown place | 2 | Not in the gazetteer at all |
 | Missing required field | 5 | Weight, value, origin, destination |
-| Missing optional field | 3 | Incoterm, ship date — should still auto-quote |
+| Missing optional field | 3 | Incoterm, ship date; should still auto-quote |
 | Unit conversion | 4 | lbs, metric tons, tonnes |
 | HS heading straddle | 3 | Commodities that sit across two headings |
 | Not a quote request | 6 | Invoice query, spam, job application, tracking chase, document request, rate-card ask |
@@ -206,7 +206,7 @@ awkward cases built in on purpose:
 | Known unhandled | 3 | Multi-shipment messages, self-contradicting weights |
 
 **Labels were fixed before any model was run.** If a label turns out to be
-wrong it gets fixed in the case file and the change is stated — graders are not
+wrong it gets fixed in the case file and the change is stated; graders are not
 loosened until the number improves.
 
 ### Grading
@@ -225,7 +225,7 @@ Per field, not one blended number, because the failure modes differ per field:
 The escalate-vs-auto-quote decision is scored as a confusion matrix.
 `expected_decision` is derived from the labelled field values and true lane
 coverage, so a case that escalates only because the model was under-confident
-counts as a decision error — which is the behaviour worth measuring.
+counts as a decision error, which is the behaviour worth measuring.
 
 Three cases (`c069`, `c070`, `c071`) are tagged `known_gap`: multi-shipment
 messages and a self-contradicting weight. No rule can currently catch these, so
