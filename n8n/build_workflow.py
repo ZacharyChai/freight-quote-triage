@@ -16,7 +16,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TOOLS_BASE = "http://tools:8000"
-MODEL_ID = "claude-haiku-4-5"
+PROVIDERS = {
+    "gemini": {
+        "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        "typeVersion": 1,
+        "default_model": "gemini-3.5-flash-lite",
+        "params": lambda m: {"modelName": f"models/{m}", "options": {}},
+    },
+    "anthropic": {
+        "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+        "typeVersion": 1.6,
+        "default_model": "claude-haiku-4-5",
+        "params": lambda m: {
+            "model": {"__rl": True, "mode": "id", "value": m},
+            "options": {"maxTokensToSample": 4096},
+        },
+    },
+}
 
 TOOL_NODES = [
     {
@@ -127,7 +143,8 @@ def load_prompt(version: str) -> str:
     return text.strip()
 
 
-def build(prompt_version: str) -> dict:
+def build(prompt_version: str, provider: str = "gemini", model: str | None = None) -> dict:
+    model = model or PROVIDERS[provider]["default_model"]
     system_message = load_prompt(prompt_version)
     nodes: list[dict] = []
 
@@ -165,16 +182,14 @@ def build(prompt_version: str) -> dict:
         }
     )
 
+    spec = PROVIDERS[provider]
     nodes.append(
         {
-            "parameters": {
-                "model": {"__rl": True, "mode": "id", "value": MODEL_ID},
-                "options": {"maxTokensToSample": 4096},
-            },
-            "id": "anthropic-model",
-            "name": "Anthropic model",
-            "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
-            "typeVersion": 1.6,
+            "parameters": spec["params"](model),
+            "id": "chat-model",
+            "name": "Chat model",
+            "type": spec["type"],
+            "typeVersion": spec["typeVersion"],
             "position": [-300, 220],
         }
     )
@@ -317,7 +332,7 @@ def build(prompt_version: str) -> dict:
 
     connections = {
         "Inbound quote request": {"main": [[{"node": "Extract quote fields", "type": "main", "index": 0}]]},
-        "Anthropic model": {
+        "Chat model": {
             "ai_languageModel": [[{"node": "Extract quote fields", "type": "ai_languageModel", "index": 0}]]
         },
         "Extract quote fields": {"main": [[{"node": "Parse extraction", "type": "main", "index": 0}]]},
@@ -354,9 +369,11 @@ def build(prompt_version: str) -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prompt-version", default="v1")
+    parser.add_argument("--provider", default="gemini", choices=sorted(PROVIDERS))
+    parser.add_argument("--model", default=None)
     parser.add_argument("--out", default=str(ROOT / "n8n" / "freight-quote-triage.workflow.json"))
     args = parser.parse_args()
 
-    workflow = build(args.prompt_version)
+    workflow = build(args.prompt_version, args.provider, args.model)
     Path(args.out).write_text(json.dumps(workflow, indent=2), encoding="utf-8")
     print(f"wrote {args.out} ({len(workflow['nodes'])} nodes, prompt {args.prompt_version})")

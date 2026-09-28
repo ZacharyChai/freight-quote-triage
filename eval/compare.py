@@ -12,7 +12,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "eval"))
+
+import harness  # noqa: E402
+
+CASES = ROOT / "eval" / "cases" / "labelled_v1.jsonl"
 
 
 def load(path: str) -> dict:
@@ -39,6 +48,23 @@ def main() -> None:
     args = parser.parse_args()
 
     a, b = load(args.baseline), load(args.candidate)
+
+    # A run that lost cases to a quota wall has not measured the same set. Score
+    # both on the cases both completed, and say so, rather than comparing a
+    # complete run against a partial one.
+    rows = [json.loads(line) for line in CASES.read_text(encoding="utf-8").splitlines() if line.strip()]
+    cases = {r["id"]: r for r in rows}
+    done_a = {r["id"] for r in a["records"] if not r["error"]}
+    done_b = {r["id"] for r in b["records"] if not r["error"]}
+    common = done_a & done_b
+    dropped = (done_a | done_b) - common
+
+    if dropped:
+        a = dict(a, records=[r for r in a["records"] if r["id"] in common])
+        b = dict(b, records=[r for r in b["records"] if r["id"] in common])
+        a["summary"] = harness.summarize(a["records"], cases)
+        b["summary"] = harness.summarize(b["records"], cases)
+
     sa, sb = a["summary"], b["summary"]
     label_a = f"{a['prompt_version']} ({a['model']})"
     label_b = f"{b['prompt_version']} ({b['model']})"
@@ -46,6 +72,13 @@ def main() -> None:
     lines: list[str] = []
     lines.append(f"# Prompt comparison: {label_a} vs {label_b}\n")
     lines.append(f"Fixed case set, {sa['n_cases']} labelled requests.\n")
+    if dropped:
+        lines.append(
+            f"> Scored on the {len(common)} cases both runs completed. "
+            f"{len(dropped)} case(s) excluded because at least one run failed them "
+            f"on provider quota rather than on the model's answer: "
+            f"{', '.join(sorted(dropped))}.\n"
+        )
 
     lines.append("## Per-field extraction accuracy\n")
     lines.append(f"| Field | {label_a} | {label_b} | Delta (pp) |")

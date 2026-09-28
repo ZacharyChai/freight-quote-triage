@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 eval/results/*.json
 !eval/results/.gitkeep
+.DS_Store

@@ -118,6 +118,11 @@ def run_case(case: dict, prompt_version: str, model: str) -> dict:
         "tags": case["tags"],
         "error": run.error,
         "latency_s": round(run.latency_s, 3),
+        # Wall-clock includes time spent waiting on the provider's per-minute
+        # quota, which says nothing about the model. Report both.
+        "throttle_wait_s": round(run.throttle_wait_s, 2),
+        "model_latency_s": round(max(0.0, run.latency_s - run.throttle_wait_s), 3),
+        "rate_limit_hits": run.rate_limit_hits,
         "cost_usd": run.cost_usd,
         "input_tokens": run.input_tokens,
         "output_tokens": run.output_tokens,
@@ -196,7 +201,8 @@ def summarize(records: list[dict], cases: dict[str, dict]) -> dict:
         reason_graded += 1
         reason_hits += int(any(r in rec["reasons"] for r in expected_reasons))
 
-    latencies = [r["latency_s"] for r in records if r["error"] is None]
+    latencies = [r["model_latency_s"] for r in records if r["error"] is None]
+    wall = [r["latency_s"] for r in records if r["error"] is None]
     quote_flags = [r for r in records if "is_quote_request_correct" in r]
 
     return {
@@ -236,6 +242,9 @@ def summarize(records: list[dict], cases: dict[str, dict]) -> dict:
         "tool_calls_per_run": round(
             sum(len(r["tool_calls"]) for r in records) / max(1, len(records)), 2
         ),
+        "wall_latency_s_mean": round(statistics.mean(wall), 3) if wall else None,
+        "throttle_wait_s_total": round(sum(r["throttle_wait_s"] for r in records), 1),
+        "rate_limit_hits_total": sum(r["rate_limit_hits"] for r in records),
     }
 
 
@@ -290,7 +299,8 @@ def main() -> None:
     print(f"is_quote_request acc   {summary['is_quote_request_accuracy']}")
     print(f"expected-reason hits   {summary['expected_reason_hit_rate']}")
     print(f"cost/run               ${summary['cost_usd_per_run']:.5f}  (total ${summary['cost_usd_total']:.3f})")
-    print(f"latency mean/p50/p95   {summary['latency_s_mean']}s / {summary['latency_s_p50']}s / {summary['latency_s_p95']}s")
+    print(f"model latency m/p50/p95 {summary['latency_s_mean']}s / {summary['latency_s_p50']}s / {summary['latency_s_p95']}s")
+    print(f"wall latency mean      {summary['wall_latency_s_mean']}s  (throttled {summary['throttle_wait_s_total']}s total, {summary['rate_limit_hits_total']} rate-limit hits)")
     print(f"tool calls per run     {summary['tool_calls_per_run']}")
     print("\nper-field accuracy")
     for field, stats in summary["per_field_accuracy"].items():
