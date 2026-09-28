@@ -1,6 +1,6 @@
 # Setup
 
-Two credentials are needed. Both are created by you in a browser — neither the
+Two credentials are needed. Both are created by you in a browser; neither the
 repo nor the harness stores them.
 
 ## 1. Anthropic API key
@@ -26,7 +26,7 @@ recorded in `eval/results/`.
 ## 2. n8n owner account
 
 The first visit to <http://localhost:5678> asks you to create a local owner
-account. This is local to the container and never leaves your machine — pick
+account. This is local to the container and never leaves your machine, so pick
 any email and password.
 
 ## 3. Anthropic credential in n8n
