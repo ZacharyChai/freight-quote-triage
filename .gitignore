@@ -5,3 +5,4 @@ __pycache__/
 eval/results/*.json
 !eval/results/.gitkeep
 .DS_Store
+eval/results/*.jsonl
