@@ -7,8 +7,9 @@ a score. Every result file states which label revision it was scored against.
 
 ## Revision 2 - 2026-09-08, after the v1 run on `gemini-3.5-flash-lite`
 
-Seven `hs_code_guess` mismatches were reviewed. In five of them the model's
-heading was defensible and mine was not.
+Seven `hs_code_guess` mismatches were reviewed. In one (`c004`) my label was
+simply wrong. In the other six the commodity description supports two
+headings, so the label now accepts either.
 
 | Case | Commodity | Was | Now | Reason |
 |---|---|---|---|---|
@@ -20,7 +21,7 @@ heading was defensible and mine was not.
 | `c039` | Electrical apparatus | `8536` | `["8536","8537"]` | 8537 is *boards and panels*; "electrical apparatus" alone does not distinguish. |
 | `c072` | Electrical switching apparatus | `8536` | `["8536","8535"]` | 8535 is switching apparatus above 1000V, 8536 at or below. The message gives no voltage. |
 
-Five of these are now multi-heading labels rather than corrections to a
+Six of these are now multi-heading labels rather than corrections to a
 different single heading. That is a statement about the source text: a
 commodity description that does not determine an HS heading should not be
 scored as though it does. The three cases already tagged `hs_straddle` in

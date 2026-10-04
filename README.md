@@ -353,8 +353,8 @@ flatter the guardrails. The honest read of 98.7% is "98.7% on a set I wrote",
 not "98.7% on inbound freight mail".
 
 **The eval found bugs in my labels, not just in the model.** Seven `hs_code`
-mismatches turned out to be five bad labels of mine and two genuine ambiguities
-in the source text. Corrections are in
+mismatches turned out to be one bad label of mine and six genuine ambiguities,
+where the commodity description supports two headings. Corrections are in
 [eval/cases/LABEL_CHANGES.md](eval/cases/LABEL_CHANGES.md), and the run was
 re-scored offline against the same stored model outputs so only the labels
 moved. Worth stating plainly: the first version of a labelled set is itself
