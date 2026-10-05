@@ -7,13 +7,13 @@ a score. Every result file states which label revision it was scored against.
 
 ## Revision 2 - 2026-09-08, after the v1 run on `gemini-3.5-flash-lite`
 
-Seven `hs_code_guess` mismatches were reviewed. In one (`c004`) my label was
+Seven `hs_code_guess` mismatches were reviewed. In one (`c004`) the label was
 simply wrong. In the other six the commodity description supports two
 headings, so the label now accepts either.
 
 | Case | Commodity | Was | Now | Reason |
 |---|---|---|---|---|
-| `c004` | Wooden dining chairs | `9403` | `9401` | **My error.** HS 9401 is *Seats*; 9403 is *Other furniture*. A dining chair is a seat. |
+| `c004` | Wooden dining chairs | `9403` | `9401` | **Label error.** HS 9401 is *Seats*; 9403 is *Other furniture*. A dining chair is a seat. |
 | `c015` | Steel fittings | `7326` | `["7326","7307"]` | 7307 is *Tube or pipe fittings, of iron or steel*. The message says "fittings" without saying whether they are pipe fittings, so both headings are defensible. |
 | `c044` | Steel fittings | `7326` | `["7326","7307"]` | Same commodity wording as `c015`. |
 | `c018` | Plastic fittings | `3926` | `["3926","3917"]` | 3917 covers *fittings for plastic tubes and pipes*. Same ambiguity as the steel case. |

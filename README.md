@@ -320,7 +320,7 @@ v3, run on the same fixed set.
 
 **v2 regressed one case by being too literal.** Also `c063`: v1 expanded "LA" to
 "Los Angeles"; v2 left it as "LA", which the gazetteer cannot resolve, so the
-lane check returned `unknown_place` and it escalated. The cause is my own
+lane check returned `unknown_place` and it escalated. The cause is the
 wording - v2 says to pass places to the tool "exactly as the customer wrote
 them", an instruction meant for the tool input that bled into the extracted
 field value. A prompt rule aimed at one part of the output changed another. This
@@ -345,15 +345,15 @@ which shares the prompts, tools and guardrails with the workflow but not the
 node graph, the JSON parsing in the Code node, or the HubSpot write. A broken
 connection in n8n would not show up in any number on this page.
 
-**The labelled data is synthetic and I wrote it.** The messages are my
-invention, so they carry my assumptions about what an awkward inbound email
-looks like. Real quote requests are likely messier in ways I did not think to
-simulate, and a set written by the same person who designed the guardrails will
-flatter the guardrails. The honest read of 98.7% is "98.7% on a set I wrote",
-not "98.7% on inbound freight mail".
+**The labelled data is synthetic.** The messages were invented for this
+project, so they carry assumptions about what an awkward inbound email looks
+like. Real quote requests are likely messier in ways the set does not
+simulate, and a set built alongside the guardrails will flatter the
+guardrails. The honest read of 98.7% is "98.7% on a synthetic set", not
+"98.7% on inbound freight mail".
 
-**The eval found bugs in my labels, not just in the model.** Seven `hs_code`
-mismatches turned out to be one bad label of mine and six genuine ambiguities,
+**The eval found bugs in the labels, not just in the model.** Seven `hs_code`
+mismatches turned out to be one bad label and six genuine ambiguities,
 where the commodity description supports two headings. Corrections are in
 [eval/cases/LABEL_CHANGES.md](eval/cases/LABEL_CHANGES.md), and the run was
 re-scored offline against the same stored model outputs so only the labels
@@ -378,7 +378,7 @@ value boundary, the eval graders themselves, and the shared rate limiter.
 ## What this is and is not
 
 **It is:** a side project. Local n8n, a hand-built duty table, synthetic
-labelled data written by me, and a HubSpot free-tier portal.
+labelled data, and a HubSpot free-tier portal.
 
 **It is not:** deployed for anyone, integrated with a real TMS, or using real
 customer data. The duty rates are not fit for customs use.
