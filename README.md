@@ -10,6 +10,13 @@ Then it measures how often that was right, per field, across prompt versions.
 The measurement is the point. A demo without an accuracy number is a
 screenshot; the numbers below are what make the failure modes discussable.
 
+**Result.** On 82 synthetic labelled requests, the first prompt got the
+auto-quote-or-escalate decision right 96.3% of the time, with no false
+escalations. A second prompt version took decision accuracy from 96.0% to 98.7%
+on the 75 cases both runs completed and cut false auto-quotes from 3 to 0, at
+the cost of one false escalation and about twice the latency. Tables are under
+[Results](#results); what still breaks is under [Where it fails](#where-it-fails).
+
 ---
 
 ## Architecture
@@ -73,7 +80,7 @@ computed but reported separately as `recoverable_vat_usd`, because a
 VAT-registered importer reclaims it and rolling it into the headline landed
 cost would overstate the number.
 
-**The duty table is a hand-built subset of published MFN schedules, simplified
+**The duty table is a small subset of published MFN schedules, simplified
 to ad valorem percentages.** Specific duties (wine) are entered as approximate
 ad valorem equivalents. It is good enough to make the agent's tool calls
 meaningful. It is not valid for actual customs entry.
@@ -186,8 +193,8 @@ the same prompt text.
 
 ## Evaluation
 
-82 labelled requests in `eval/cases/labelled_v1.jsonl`, hand-written with the
-awkward cases built in on purpose:
+82 labelled requests in `eval/cases/labelled_v1.jsonl`, with the awkward cases
+built in on purpose:
 
 | Category | n | What it tests |
 |---|---|---|
@@ -377,7 +384,7 @@ value boundary, the eval graders themselves, and the shared rate limiter.
 
 ## What this is and is not
 
-**It is:** a side project. Local n8n, a hand-built duty table, synthetic
+**It is:** a side project. Local n8n, a small simplified duty table, synthetic
 labelled data, and a HubSpot free-tier portal.
 
 **It is not:** deployed for anyone, integrated with a real TMS, or using real

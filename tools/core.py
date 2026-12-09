@@ -9,7 +9,7 @@ These are plain functions so the eval harness can import them directly and the
 n8n workflow can reach the same code over HTTP (see tools/app.py). One
 implementation, two callers - the eval measures what the workflow runs.
 
-Duty rates in tools/duty_rates.csv are a hand-built subset of published MFN
+Duty rates in tools/duty_rates.csv are a small subset of published MFN
 schedules, simplified to ad valorem percentages. They are good enough to make
 the agent's tool calls meaningful and are NOT valid for actual customs entry.
 """

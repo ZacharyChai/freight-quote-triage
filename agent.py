@@ -1,7 +1,7 @@
 """Extraction agent: one inbound message in, structured fields plus tool calls out.
 
 Two providers behind one interface, selected by model name. The tool loop is
-written by hand rather than delegated to an SDK helper because the eval needs
+implemented here rather than delegated to an SDK helper because the eval needs
 per-run latency, token counts and tool-call traces, and the loop is short
 enough that owning it costs nothing.
 
